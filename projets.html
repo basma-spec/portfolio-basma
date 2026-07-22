@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Basma — Projets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pink:#f2a3bd;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Inter',sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    color:#fff;
+    background:#0f1b2e; /* couleur de la 1ere section avant que le JS prenne le relai */
+  }
+  body.no-scroll {
+    overflow: hidden; /* Bloque le scroll arrière quand le modal est ouvert */
+  }
+  a{color:inherit;text-decoration:none;}
+
+  /* fond plein écran qui change de couleur au scroll */
+  .bg-layer{
+    position:fixed;inset:0;z-index:-1;
+    background:#0f1b2e;
+    transition:background-color .7s ease;
+  }
+
+ /* NAV Floated & Transparent (Glassmorphism) */
+nav {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 64px);
+  max-width: 1000px;
+  z-index: 50;
+  
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  
+  padding: 12px 28px;
+  
+  background: rgba(13, 11, 13, 0.45); 
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 40px; 
+  
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  transition: all 0.3s ease;
+}
+
+.logo {
+  font-weight: 700;
+  letter-spacing: 2px;
+  font-size: 15px;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  font-size: 14px;
+  color: #a89ba3;
+}
+
+.nav-links a {
+  transition: color 0.3s ease;
+}
+
+.nav-links a:hover {
+  color: #fff;
+}
+
+.nav-links a.active {
+  color: #fff;
+  position: relative;
+}
+
+.nav-links a.active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 2px;
+  background: #fff;
+  border-radius: 2px;
+}
+
+.btn-pill {
+  background: #fff;
+  color: #0d0b0d;
+  padding: 8px 22px;
+  border-radius: 24px;
+  font-size: 13px;
+  font-weight: 600;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.btn-pill:hover {
+  transform: scale(1.03);
+  background: #f0f0f0;
+}
+
+main {
+  padding-top: 120px;
+}
+
+  .proj-section{
+    position:relative;min-height:100vh;
+    display:flex;flex-direction:column;justify-content:center;
+    padding:70px 32px;
+  }
+
+  .scroll-next{
+    position:absolute;bottom:28px;left:50%;transform:translateX(-50%);
+    width:44px;height:44px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    border:1px solid rgba(255,255,255,.4);color:#fff;font-size:18px;
+    animation:bounce 2s infinite;
+  }
+  .scroll-next:hover{background:rgba(255,255,255,.12);}
+  @keyframes bounce{
+    0%,100%{transform:translateX(-50%) translateY(0);}
+    50%{transform:translateX(-50%) translateY(8px);}
+  }
+  .proj-inner{max-width:1100px;margin:0 auto;width:100%;text-align:center;}
+
+  .eyebrow{
+    font-size:12px;letter-spacing:2px;font-weight:700;margin-bottom:16px;
+    display:flex;justify-content:center;
+  }
+  h2.proj-title{
+    font-family:'Playfair Display',serif;font-weight:600;font-size:40px;margin-bottom:18px;
+  }
+  .proj-text{max-width:560px;font-size:15px;opacity:.85;margin:0 auto 28px;}
+
+  .btn-report{
+    display:inline-flex;align-items:center;gap:10px;
+    padding:13px 24px;border-radius:26px;font-size:14px;font-weight:600;
+    border:none;cursor:pointer;margin-bottom:44px;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+  .btn-report:hover{
+    transform: translateY(-2px);
+    opacity: 0.9;
+  }
+
+  .tag-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:36px;}
+  .ptag{
+    border:1px solid rgba(255,255,255,.35);border-radius:20px;
+    padding:6px 14px;font-size:12px;
+  }
+
+  /* ---- ONCF : bicolore orange / bleu marine ---- */
+  #oncf .btn-report{background:#ff8a3d;color:#1c0e00;}
+  #oncf .eyebrow{color:#ff8a3d;}
+
+  /* ---- Marrak'art : brun / blanc ---- */
+  #marrakart .btn-report{background:#fff;color:#4a2f1f;}
+  #marrakart .eyebrow{color:#f2d9c4;}
+
+  /* ---- Novelia : mauve foncé / blanc ---- */
+  #novelia .btn-report{background:#fff;color:#2c1b3d;}
+  #novelia .eyebrow{color:#e3c9f2;}
+
+  /* ===========================================
+     STYLES DU OVERLAY / MODAL GALERIE (PAGE BAYDA)
+     =========================================== */
+  .gallery-modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    background-color: #ffffff;
+    z-index: 9999;
+    overflow-y: auto;
+    padding: 80px 20px 40px;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .close-gallery-btn {
+    position: fixed;
+    top: 25px; right: 35px;
+    color: #000000;
+    font-size: 40px;
+    font-weight: 300;
+    cursor: pointer;
+    z-index: 10000;
+    line-height: 1;
+    transition: transform 0.2s, color 0.2s;
+  }
+  .close-gallery-btn:hover {
+    transform: scale(1.15);
+    color: #ff8a3d;
+  }
+
+  .gallery-modal-content {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 25px;
+    align-items: center;
+    justify-items: center;
+  }
+
+  .gallery-modal-content img {
+    width: 100%;
+    max-height: 260px;
+    object-fit: contain;
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 12px;
+    border: 1px solid #e9ecef;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    cursor: zoom-in;
+  }
+
+  .gallery-modal-content img:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+  }
+
+  /* ===========================================
+     STYLES DE LA LIGHTBOX (PHOTO SEULE EN GRAND)
+     =========================================== */
+  .lightbox {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    background-color: #ffffff;
+    z-index: 10500;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.25s ease;
+  }
+
+  .lightbox-img {
+    max-width: 88vw;
+    max-height: 86vh;
+    object-fit: contain;
+    border-radius: 10px;
+    box-shadow: 0 10px 40px rgba(0,0,0,.12);
+  }
+
+  .lightbox-close {
+    position: fixed;
+    top: 25px; right: 35px;
+    color: #000000;
+    font-size: 40px;
+    font-weight: 300;
+    cursor: pointer;
+    z-index: 10600;
+    line-height: 1;
+    transition: transform 0.2s, color 0.2s;
+  }
+  .lightbox-close:hover{ transform: scale(1.15); color: #ff8a3d; }
+
+  .lightbox-nav {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #111;
+    font-size: 34px;
+    background: rgba(0,0,0,.04);
+    border: 1px solid rgba(0,0,0,.15);
+    width: 50px; height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 10600;
+    transition: background 0.2s, transform 0.2s;
+    user-select: none;
+  }
+  .lightbox-nav:hover{ background: rgba(0,0,0,.09); transform: translateY(-50%) scale(1.08); }
+  .lightbox-prev{ left: 25px; }
+  .lightbox-next{ right: 25px; }
+
+  .lightbox-counter{
+    position: fixed;
+    bottom: 25px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: rgba(0,0,0,.55);
+    font-size: 13px;
+    letter-spacing: 1px;
+    z-index: 10600;
+  }
+
+  @media(max-width:700px){
+    .lightbox-nav{ width: 40px; height: 40px; font-size: 26px; }
+    .lightbox-prev{ left: 10px; }
+    .lightbox-next{ right: 10px; }
+  }
+
+  footer{background:#0d0b0d;border-top:1px solid #2a232a;padding:50px 32px 30px;}
+  .footer-grid{max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;flex-wrap:wrap;gap:30px;}
+  footer .logo{margin-bottom:10px;}
+  footer p{color:#6f6470;font-size:13px;max-width:280px;}
+  .footer-cols{display:flex;gap:60px;}
+  .footer-cols h5{font-size:11px;letter-spacing:1px;color:#6f6470;margin-bottom:12px;}
+  .footer-cols a{display:block;color:#a89ba3;font-size:13px;margin-bottom:8px;}
+  .copyright{max-width:1100px;margin:30px auto 0;color:#6f6470;font-size:12px;}
+
+  /* ===========================================
+     RESPONSIVE — TABLETTE & MOBILE
+     =========================================== */
+  @media(max-width:800px){
+    nav{
+      width: calc(100% - 32px);
+      padding: 10px 18px;
+      border-radius: 30px;
+    }
+    .nav-links{gap:18px;font-size:13px;}
+    .btn-pill{padding:7px 16px;}
+    main{padding-top:100px;}
+    .proj-section{padding:50px 20px;min-height:auto;}
+    h2.proj-title{font-size:30px;}
+    .proj-text{font-size:14px;}
+    .footer-grid{gap:24px;}
+    .footer-cols{gap:36px;}
+  }
+
+  @media(max-width:480px){
+    .logo{font-size:13px;}
+    .nav-links{gap:12px;font-size:12px;}
+    .btn-pill{padding:6px 12px;font-size:12px;}
+    h2.proj-title{font-size:24px;}
+    .eyebrow{font-size:11px;}
+    .btn-report{padding:11px 18px;font-size:13px;}
+    .gallery-modal{padding:70px 14px 30px;}
+    .gallery-modal-content{grid-template-columns:repeat(auto-fit, minmax(140px, 1fr));gap:14px;}
+    .close-gallery-btn{top:18px;right:20px;font-size:32px;}
+    .lightbox-img{max-width:94vw;max-height:78vh;}
+    .lightbox-close{top:18px;right:20px;font-size:32px;}
+    .footer-cols{flex-direction:column;gap:24px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-layer" id="bgLayer"></div>
+
+<nav>
+  <div class="logo">BASMA MOUSTAKIMI.</div>
+  <div class="nav-links">
+    <a href="profil.html">Profil</a>
+    <a href="projets.html" class="active">Projets</a>
+    <a href="profil.html#contact" class="btn-pill">Contact</a>
+  </div>
+</nav>
+
+<main>
+
+  <!-- ONCF Vision 2030 -->
+  <section class="proj-section" id="oncf" data-color="#0f1b2e">
+    <div class="proj-inner">
+      <div class="eyebrow">PROJET REELOKING</div>
+      <h2 class="proj-title">ONCF Vision 2030</h2>
+      <p class="proj-text">Refonte de l'identité visuelle de l'ONCF à travers une approche moderne, cohérente et centrée sur l'expérience utilisateur. Découvrez ici une sélection des principales réalisations du projet. Le rapport complet est disponible sur demande.</p>
+      
+      <button class="btn-report open-gallery" data-images="images/nouveau logo.png,images/couleurs oncf.png,images/version color.png,images/papeterie oncf.png,images/imprimés.png,images/depliant.png,images/abonnement.png,images/ticket eleec.png,images/poster.png,images/habillage vehicule.png,images/sign1.png,images/sign 2.png,images/panneau.png,images/support.png,images/goodie worker.png,images/alboraq.png,images/couleurs alboraq.png,images/typo alboraq.png,images/version alboraq.png,images/carte alboraq.png">
+        ⬇ Découvrir le projet
+      </button>
+    </div>
+    <a href="#marrakart" class="scroll-next">↓</a>
+  </section>
+
+  <!-- Marrak'art -->
+  <section class="proj-section" id="marrakart" data-color="#4a2f1f">
+    <div class="proj-inner">
+      <div class="eyebrow">ART & CULTURE</div>
+      <h2 class="proj-title">Marrak'art</h2>
+      <p class="proj-text">Marrak'Art est une marque de création de décors en poterie, imaginée et développée par mes soins. Ce projet comprend la conception de son identité visuelle, de sa charte graphique, de ses supports de communication ainsi que le développement d'un site vitrine mettant en valeur l'univers de la marque et ses créations. Pour consulter le rapport complet du projet, n'hésitez pas à me contacter.</p>
+      
+      <button class="btn-report open-gallery" data-images="images/charte marrak'art.png,images/compo logo.png,images/les couleurs.png,images/version couleurs.png,images/papeterie.png,images/signaletique.png,images/goodies.png,images/site marrak'art.png,images/header and topbar.png,images/produits.png,images/clients.png,images/hero.png,images/clients.png,images/atelier.png,images/formulaire.png">
+        ⬇ Découvrir le projet
+      </button>
+    </div>
+    <a href="#novelia" class="scroll-next">↓</a>
+  </section>
+
+  <!-- Novelia Platform -->
+  <section class="proj-section" id="novelia" data-color="#2c1b3d">
+    <div class="proj-inner">
+      <div class="eyebrow">WEB DESIGN & SAAS</div>
+      <h2 class="proj-title">Novelia Platform</h2>
+      <p class="proj-text">Novelia est une plateforme web dédiée aux lecteurs et aux écrivains, conçue pour offrir une expérience interactive autour de la lecture et du partage d'histoires. Cette galerie présente les principales fonctionnalités de l'application, de son interface utilisateur à son développement technique. Le rapport complet du projet est disponible sur demande. N'hésitez pas à me contacter pour en obtenir une copie.</p>
+      
+      <button class="btn-report open-gallery" data-images="images/1.png,images/2.png,images/3.png,images/4.png,images/5.png,images/6.png,images/8.png,images/9.png,images/10.png,images/11.png,images/12.png,images/13.png,images/14.png,images/15.png,images/16.png,images/17.png,images/18.png,images/19.png,images/20.png">
+        ⬇ Découvrir le projet
+      </button>
+    </div>
+    <a href="#site-footer" class="scroll-next">↓</a>
+  </section>
+
+</main>
+
+<!-- OVERLAY GALERIE (MODAL FULLSCREEN BAYDA) -->
+<div id="galleryModal" class="gallery-modal">
+  <span class="close-gallery-btn" id="closeGalleryBtn">&times;</span>
+  <div class="gallery-modal-content" id="galleryModalContent">
+    <!-- Photos dynamiquement insérées en JS -->
+  </div>
+</div>
+
+<!-- LIGHTBOX : PHOTO SEULE EN GRAND -->
+<div id="lightbox" class="lightbox">
+  <span class="lightbox-close" id="lightboxClose">&times;</span>
+  <span class="lightbox-nav lightbox-prev" id="lightboxPrev">&#8249;</span>
+  <img class="lightbox-img" id="lightboxImg" src="" alt="">
+  <span class="lightbox-nav lightbox-next" id="lightboxNext">&#8250;</span>
+  <div class="lightbox-counter" id="lightboxCounter"></div>
+</div>
+
+<footer id="site-footer">
+  <div class="footer-grid">
+    <div>
+      <div class="logo">BASMA MOUSTAKIMI.</div>
+      <p>Étudiante en Multimédia et Technologie du Web, passionnée de développement full-stack.</p>
+    </div>
+    <div class="footer-cols">
+      <div>
+        <h5>SOCIAL</h5>
+        <a href="https://www.linkedin.com/in/basma-moustakimi-464491394" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+      <div>
+        <h5>CONTACT</h5>
+        <a href="#">Email</a>
+      </div>
+    </div>
+  </div>
+  <div class="copyright">© 2026 Basma — Portfolio. Tous droits réservés.</div>
+</footer>
+
+<script>
+  // 1. GESTION DU FOND COLORÉ AU SCROLL
+  const bgLayer = document.getElementById('bgLayer');
+  const sections = document.querySelectorAll('.proj-section');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
+        bgLayer.style.backgroundColor = entry.target.dataset.color;
+      }
+    });
+  }, { threshold: [0.5] });
+
+  sections.forEach(section => observer.observe(section));
+
+  // 2. GESTION DU MODAL OVERLAY GALERIE
+  const modal = document.getElementById('galleryModal');
+  const modalContent = document.getElementById('galleryModalContent');
+  const closeBtn = document.getElementById('closeGalleryBtn');
+  const openButtons = document.querySelectorAll('.open-gallery');
+
+  let currentImages = [];
+  let currentIndex = 0;
+
+  openButtons.forEach(button => {
+    button.addEventListener('click', () => {
+      const imagesList = button.getAttribute('data-images').split(',').map(s => s.trim()).filter(s => s !== '');
+      currentImages = imagesList;
+
+      modalContent.innerHTML = '';
+
+      imagesList.forEach((src, index) => {
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = 'Image du projet';
+        img.addEventListener('click', () => openLightbox(index));
+        modalContent.appendChild(img);
+      });
+
+      modal.style.display = 'block';
+      document.body.classList.add('no-scroll');
+    });
+  });
+
+  const closeModal = () => {
+    modal.style.display = 'none';
+    document.body.classList.remove('no-scroll');
+  };
+
+  closeBtn.addEventListener('click', closeModal);
+
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) {
+      closeModal();
+    }
+  });
+
+  // 3. GESTION DE LA LIGHTBOX (PHOTO SEULE EN GRAND)
+  const lightbox = document.getElementById('lightbox');
+  const lightboxImg = document.getElementById('lightboxImg');
+  const lightboxClose = document.getElementById('lightboxClose');
+  const lightboxPrev = document.getElementById('lightboxPrev');
+  const lightboxNext = document.getElementById('lightboxNext');
+  const lightboxCounter = document.getElementById('lightboxCounter');
+
+  function openLightbox(index) {
+    currentIndex = index;
+    updateLightboxImage();
+    lightbox.style.display = 'flex';
+  }
+
+  function updateLightboxImage() {
+    lightboxImg.src = currentImages[currentIndex];
+    lightboxCounter.textContent = (currentIndex + 1) + ' / ' + currentImages.length;
+    const showNav = currentImages.length > 1;
+    lightboxNext.style.display = showNav ? 'flex' : 'none';
+    lightboxPrev.style.display = showNav ? 'flex' : 'none';
+  }
+
+  function closeLightbox() {
+    lightbox.style.display = 'none';
+  }
+
+  function showNext() {
+    currentIndex = (currentIndex + 1) % currentImages.length;
+    updateLightboxImage();
+  }
+
+  function showPrev() {
+    currentIndex = (currentIndex - 1 + currentImages.length) % currentImages.length;
+    updateLightboxImage();
+  }
+
+  lightboxClose.addEventListener('click', closeLightbox);
+  lightboxNext.addEventListener('click', showNext);
+  lightboxPrev.addEventListener('click', showPrev);
+
+  lightbox.addEventListener('click', (e) => {
+    if (e.target === lightbox) {
+      closeLightbox();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (lightbox.style.display === 'flex') {
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowRight') showNext();
+      if (e.key === 'ArrowLeft') showPrev();
+    }
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Basma — Galerie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:'Inter',sans-serif;
+    color:#fff;
+    background:#0f1b2e;
+    transition:background-color .4s ease;
+    min-height:100vh;
+  }
+  a{color:inherit;text-decoration:none;}
+
+  nav{
+    position:fixed;top:0;left:0;right:0;z-index:50;
+    display:flex;justify-content:space-between;align-items:center;
+    padding:22px 32px;background:#0d0b0d;
+    border-bottom:1px solid #ffffff1a;
+  }
+  .logo{font-weight:700;letter-spacing:2px;font-size:15px;}
+  .btn-back{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:13px;font-weight:600;color:#fff;
+    border:1px solid rgba(255,255,255,.35);border-radius:20px;
+    padding:8px 16px;
+  }
+  .btn-back:hover{background:rgba(255,255,255,.1);}
+
+  main{padding:130px 32px 80px;max-width:1100px;margin:0 auto;text-align:center;}
+  .eyebrow{font-size:12px;letter-spacing:2px;font-weight:700;margin-bottom:16px;}
+  h1{font-family:'Playfair Display',serif;font-weight:600;font-size:38px;margin-bottom:50px;}
+
+  .grid{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:22px;
+  }
+  .grid figure{
+    border-radius:10px;overflow:hidden;
+    border:1px solid rgba(255,255,255,.15);
+    background:rgba(255,255,255,.04);
+  }
+  .grid img{
+    width:100%;aspect-ratio:4/3;object-fit:cover;display:block;
+  }
+  .grid figcaption{
+    padding:10px 14px;font-size:13px;opacity:.8;text-align:left;
+  }
+  .empty{opacity:.7;font-size:14px;margin-top:40px;}
+
+  @media(max-width:800px){
+    .grid{grid-template-columns:repeat(2,1fr);}
+    h1{font-size:28px;}
+  }
+</style>
+</head>
+<body id="body">
+
+<nav>
+  <div class="logo">BASMA.</div>
+  <a href="projets.html" class="btn-back">← Retour aux projets</a>
+</nav>
+
+<main>
+  <div class="eyebrow" id="eyebrow"></div>
+  <h1 id="title"></h1>
+  <div class="grid" id="grid"></div>
+  <p class="empty" id="empty" style="display:none;">Aucune photo pour le moment.</p>
+</main>
+
+<script>
+  /* =========================================================
+     👉 POUR AJOUTER DES PHOTOS :
+     Dans le tableau "photos" du projet concerné ci-dessous,
+     ajoute une ligne avec le chemin de l'image et une légende.
+     Les images doivent être placées dans le dossier images/<projet>/
+     ========================================================= */
+  const PROJECTS = {
+    oncf: {
+      title: "ONCF Vision 2030",
+      eyebrow: "INFRASTRUCTURE & MOBILITÉ",
+      bg: "#0f1b2e",
+      eyebrowColor: "#ff8a3d",
+      photos: [
+        // { src: "images/oncf/gare.jpg", caption: "Gare rénovée" },
+        // { src: "images/oncf/train.jpg", caption: "Intérieur du train" },
+      ]
+    },
+    marrakart: {
+      title: "Marrak'art",
+      eyebrow: "ART & CULTURE",
+      bg: "#4a2f1f",
+      eyebrowColor: "#f2d9c4",
+      photos: [
+        // { src: "images/marrakart/atelier.jpg", caption: "Atelier d'artisan" },
+      ]
+    },
+    novelia: {
+      title: "Novelia Platform",
+      eyebrow: "WEB DESIGN & SAAS",
+      bg: "#2c1b3d",
+      eyebrowColor: "#e3c9f2",
+      photos: [
+        // { src: "images/novelia/dashboard.jpg", caption: "Tableau de bord écrivain" },
+        // { src: "images/novelia/mobile.jpg", caption: "Version mobile" },
+      ]
+    }
+  };
+
+  const params = new URLSearchParams(window.location.search);
+  const key = params.get('projet') || 'novelia';
+  const data = PROJECTS[key] || PROJECTS.novelia;
+
+  document.getElementById('body').style.background = data.bg;
+  document.getElementById('eyebrow').textContent = data.eyebrow;
+  document.getElementById('eyebrow').style.color = data.eyebrowColor;
+  document.getElementById('title').textContent = data.title;
+
+  const grid = document.getElementById('grid');
+  if (!data.photos.length) {
+    document.getElementById('empty').style.display = 'block';
+  } else {
+    data.photos.forEach(p => {
+      const fig = document.createElement('figure');
+      fig.innerHTML = `<img src="${p.src}" alt="${p.caption || ''}"><figcaption>${p.caption || ''}</figcaption>`;
+      grid.appendChild(fig);
+    });
+  }
+</script>
+
+</body>
+</html>
